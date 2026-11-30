@@ -1,5 +1,6 @@
 
 
+
 # MediVoice
 
 Voice-first healthcare access prototype for recording encounters, transcribing speech, and drafting clinical notes.
@@ -396,6 +397,7 @@ Copyright (c) 2025 Skrape Limited
 Licensed under the MIT License.
 
 All third-party code remains subject to its original license terms.
+
 
 
 
