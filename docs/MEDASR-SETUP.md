@@ -3,7 +3,7 @@
 > Note: mixed web mode now defaults to local Whisper (`TRANSCRIPTION_PROVIDER=whisper_local`).
 > This MedASR guide is retained as a fallback path.
 
-OpenScribe supports **Google's MedASR** for local speech-to-text transcription, eliminating the need for OpenAI API keys and keeping all audio data on your machine.
+MediVoice supports **Google's MedASR** for local speech-to-text transcription, eliminating the need for cloud transcription keys and keeping all audio data on your machine.
 
 ## Quick Start
 
@@ -24,7 +24,7 @@ This starts:
 - **MedASR Server** on `http://127.0.0.1:8001` (local transcription)
 - **Next.js App** on `http://localhost:3001` (web interface)
 
-### 3. Use OpenScribe
+### 3. Use MediVoice
 
 Open http://localhost:3001 in your browser and start recording!
 
@@ -78,7 +78,7 @@ Options:
 ┌─────────────────────────────────────────┐
 │  Browser (http://localhost:3001)       │
 │  ┌────────────────────────────────────┐ │
-│  │ OpenScribe Web App                 │ │
+│  │ MediVoice Web App                  │ │
 │  │ - Record Audio                     │ │
 │  │ - Display UI                       │ │
 │  └───────────┬────────────────────────┘ │

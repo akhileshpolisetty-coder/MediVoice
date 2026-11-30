@@ -1,8 +1,8 @@
 "use server"
 
 import type { ClinicalNoteRequest } from "@note-core"
-import { createClinicalNoteText } from "@note-core"
-import { getAnthropicApiKey } from "@storage/server-api-keys"
+import { createClinicalNoteText, createLocalFallbackClinicalNote } from "@note-core"
+import { getAnthropicApiKeyStatus } from "@storage/server-api-keys"
 import { writeAuditEntry } from "@storage/audit-log"
 
 /**
@@ -14,8 +14,19 @@ export type GenerateClinicalNoteParams = ClinicalNoteRequest & {
   templateId?: string
 }
 
+function isConfiguredKey(value: string | undefined): boolean {
+  const key = value?.trim()
+  return Boolean(key && !/^(your[_-]|replace[_-]|placeholder)/i.test(key))
+}
+
 export async function generateClinicalNote(params: GenerateClinicalNoteParams): Promise<string> {
-  const apiKey = getAnthropicApiKey()
+  const keyStatus = getAnthropicApiKeyStatus()
+  const modelApiKey = process.env.NOTE_MODEL_API_KEY
+  const provider = process.env.NOTE_MODEL_PROVIDER?.trim().toLowerCase() || "anthropic"
+  const hasCloudKey =
+    provider === "anthropic"
+      ? keyStatus.hasAnthropicKeyConfigured || isConfiguredKey(modelApiKey)
+      : isConfiguredKey(modelApiKey)
   const { templateId, ...request } = params
   const auditTemplateId = templateId || (request.template ? "custom" : "default")
 
@@ -30,7 +41,12 @@ export async function generateClinicalNote(params: GenerateClinicalNoteParams): 
       },
     })
 
-    const result = await createClinicalNoteText({ ...request, apiKey })
+    const result = hasCloudKey
+      ? await createClinicalNoteText({
+          ...request,
+          apiKey: keyStatus.anthropicApiKey || modelApiKey,
+        })
+      : createLocalFallbackClinicalNote(request)
 
     // Audit log: note generated successfully
     await writeAuditEntry({
@@ -39,6 +55,7 @@ export async function generateClinicalNote(params: GenerateClinicalNoteParams): 
       metadata: {
         template: auditTemplateId,
         note_length: result.length,
+        generation_mode: hasCloudKey ? "cloud" : "local_sample",
       },
     })
 

@@ -13,6 +13,7 @@ function isPlaceholderKey(raw: string | undefined): boolean {
   const key = (raw || "").trim()
   if (!key) return true
   const normalized = key.toLowerCase()
+  if (/^(your[_-]|replace[_-]|placeholder)/i.test(normalized)) return true
   if (normalized.includes("your_key")) return true
   if (normalized.includes("your-key")) return true
   if (normalized.includes("yourkey")) return true

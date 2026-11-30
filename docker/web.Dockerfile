@@ -13,4 +13,6 @@ COPY local-only ./local-only
 
 RUN pnpm install --frozen-lockfile
 
+RUN pnpm build
+
 EXPOSE 3001

@@ -5,5 +5,5 @@ export * from "./clinical-models/clinical-note"
 export * from "./clinical-models/markdown-note"
 
 // Note generation
-export { createClinicalNoteText } from "./note-generator"
+export { createClinicalNoteText, createLocalFallbackClinicalNote } from "./note-generator"
 export type { ClinicalNoteRequest } from "./note-generator"

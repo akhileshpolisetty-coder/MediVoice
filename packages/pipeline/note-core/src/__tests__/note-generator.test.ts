@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import test from "node:test"
-import { createClinicalNoteText } from "../note-generator.js"
+import { createClinicalNoteText, createLocalFallbackClinicalNote } from "../note-generator.js"
 import { parseMarkdownNote, createEmptyMarkdownNote } from "../clinical-models/markdown-note.js"
 
 /**
@@ -24,6 +24,22 @@ test("createClinicalNoteText returns empty note for empty transcript", async () 
   const emptyNote = createEmptyMarkdownNote()
 
   assert.equal(result.trim(), emptyNote.trim(), "Should return empty note for empty transcript")
+})
+
+test("local fallback identifies key-not-set mode and does not invent clinical findings", () => {
+  const transcript = "Patient reports a headache since yesterday."
+  const result = createLocalFallbackClinicalNote({
+    transcript,
+    patient_name: "Test Patient",
+    visit_reason: "Headache",
+  })
+  const sections = parseMarkdownNote(result)
+
+  assert.match(result, /Key not set/i)
+  assert.equal(sections["History of Present Illness"], transcript)
+  assert.match(sections["Physical Exam"], /Not documented/)
+  assert.match(sections.Assessment, /Not generated/)
+  assert.match(sections.Plan, /Not generated/)
 })
 
 test("createClinicalNoteText returns valid markdown structure", async () => {

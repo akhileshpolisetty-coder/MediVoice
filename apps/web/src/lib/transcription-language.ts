@@ -76,6 +76,10 @@ export async function transcribeWithLanguage(
     return transcribeWithResolvedProvider(buffer, filename, resolved)
   }
 
+  if (resolved.provider === "groq") {
+    return transcribeWithResolvedProvider(buffer, filename, resolved, language)
+  }
+
   if (resolved.provider !== "whisper_local") {
     console.warn(
       `[transcription.language] Provider "${resolved.provider}" cannot be overridden per request; ` +

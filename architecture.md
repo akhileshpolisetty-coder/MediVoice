@@ -1,6 +1,6 @@
-# OpenScribe Architecture
+# MediVoice Architecture
 
-This document describes how the repository is structured today, why each folder exists, and where new code should live as the system grows.
+This document describes how the MediVoice repository is structured today, why each folder exists, and where new code should live as the system grows.
 
 ---
 
@@ -23,7 +23,7 @@ No other source files should sit at the root—add them to the appropriate
 
 ### `apps/web`
 
-* Next.js (App Router) implementation of OpenScribe.
+* Next.js (App Router) implementation of MediVoice.
 * Directory tree:
 
   ```
@@ -191,7 +191,7 @@ DMG/ZIP/App created successfully
 
 **Runtime Flow**:
 ```
-User launches OpenScribe.app
+User launches MediVoice.app
   ↓
 main.js runs → next-server.js calls resolveStandaloneDir()
   ↓

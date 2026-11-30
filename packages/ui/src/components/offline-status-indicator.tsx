@@ -136,7 +136,7 @@ export function OfflineBlockedDialog({
             <button
               type="button"
               disabled={!localBackendAvailable}
-              title={localBackendAvailable ? undefined : "Local-only mode needs the OpenScribe desktop app."}
+              title={localBackendAvailable ? undefined : "Local-only mode needs the MediVoice desktop app."}
               className="inline-flex items-center gap-2 rounded-full bg-foreground px-4 py-2 text-sm font-medium text-background hover:bg-foreground/90 disabled:cursor-not-allowed disabled:opacity-50"
               onClick={onSwitchToLocal}
             >

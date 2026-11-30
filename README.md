@@ -1,61 +1,28 @@
-<div align="center">
 
-Official website: https://openscribe.org
 
-<img src=".github/openscribe-banner.png" alt="OpenScribe Banner" width="5%" />
+# MediVoice
 
-# OpenScribe
+Voice-first healthcare access prototype for recording encounters, transcribing speech, and drafting clinical notes.
 
-Open-source AI medical scribe for recording encounters and generating structured clinical notes.
-
-<p>
-  <a href="https://github.com/sammargolis/OpenScribe/blob/main/LICENSE">
-    <img src="https://img.shields.io/badge/License-MIT-blue?style=for-the-badge" alt="MIT License">
-  </a>
-  <a href="https://discord.gg/BcNNspcNE8">
-    <img src="https://img.shields.io/badge/Discord-Join%20Community-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord">
-  </a>
-  <a href="https://www.loom.com/share/1ccd4eec00eb4ddab700d32734f33c28">
-    <img src="https://img.shields.io/badge/Demo-Watch-000000?style=for-the-badge" alt="Demo">
-  </a>
-</p>
-
-</div>
 
 
 ## Project Overview
 
-OpenScribe is a free, MIT-licensed, open-source AI medical scribe that helps clinicians record patient encounters, transcribe audio, and generate structured draft clinical notes using LLMs. The default web deployment path is mixed mode: local Whisper transcription + Anthropic Claude note generation. A fully local desktop path is also available, forked from [StenoAI](https://github.com/ruzin/stenoai).
+MediVoice is an open-source voice-first clinical documentation prototype. It records an encounter, transcribes speech with local Whisper, and creates a structured draft note. With no cloud API key, it creates a clearly labelled local sample draft instead. The desktop app also supports a fully local Whisper + Ollama workflow.
 
-- [Demo](https://www.loom.com/share/1ccd4eec00eb4ddab700d32734f33c28)
+- [Upstream reference demo](https://www.loom.com/share/1ccd4eec00eb4ddab700d32734f33c28)
 - [Architecture](./architecture.md)
 - [Contributing](./CONTRIBUTING.md)
 - [Download and Use Desktop](./docs/DOWNLOAD_AND_USE.md)
 - [Desktop Release Runbook](./docs/RELEASE_RUNBOOK.md)
 
-OpenScribe is not HIPAA compliant yet. The team is actively working toward HIPAA compliance.
+MediVoice is a prototype and is not HIPAA compliant. Do not use real patient information.
 
-## Demo
-
-[Demo](https://www.loom.com/share/1ccd4eec00eb4ddab700d32734f33c28)
-
-[![Watch Demo](.github/demo.gif)](https://www.loom.com/share/1ccd4eec00eb4ddab700d32734f33c28)
-
-
-## Star History
-
-<a href="https://www.star-history.com/?repos=Open-scribe%2FOpenScribe&type=timeline&legend=top-left">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/image?repos=Open-scribe/OpenScribe&type=timeline&theme=dark&legend=top-left" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/image?repos=Open-scribe/OpenScribe&type=timeline&legend=top-left" />
-   <img alt="Star History Chart" src="https://api.star-history.com/image?repos=Open-scribe/OpenScribe&type=timeline&legend=top-left" />
- </picture>
-</a>
 
 
 ## Download Desktop App (No Dev Setup)
 
-If you only want to try OpenScribe as an app:
+For the upstream desktop app (not MediVoice releases):
 
 1. Open [latest releases](https://github.com/sammargolis/OpenScribe/releases/latest).
 2. Download the installer for your OS/arch.
@@ -64,7 +31,26 @@ If you only want to try OpenScribe as an app:
 Full guide: [docs/DOWNLOAD_AND_USE.md](./docs/DOWNLOAD_AND_USE.md)
 
 
-## Quick Start (5 minutes)
+## Quick Start
+
+### Docker demo (no API keys)
+
+From the repository root, run:
+
+```bash
+docker compose up --build
+```
+
+No `.env` file or cloud API key is needed. The first run downloads the local
+Whisper model; after both services are ready, open `http://localhost:3001`.
+Without a cloud note key, the app labels the generated note as a local sample
+draft and asks the clinician to review it.
+
+Check Whisper health (optional):
+
+```bash
+curl http://127.0.0.1:8002/health
+```
 
 ### 1. Install Prerequisites
 
@@ -78,12 +64,12 @@ npm install -g pnpm
 ### 2. Clone and Install
 
 ```bash
-git clone https://github.com/sammargolis/OpenScribe.git
-cd OpenScribe
+
+cd MediVoice
 pnpm install
 ```
 
-### 3. Configure Environment (Mixed Web Default)
+### 3. Optional cloud note generation
 
 Create env defaults:
 
@@ -94,13 +80,13 @@ pnpm run setup  # Auto-generates .env.local with secure storage key
 Edit `apps/web/.env.local` and add:
 
 ```bash
-TRANSCRIPTION_PROVIDER=whisper_local
-WHISPER_LOCAL_MODEL=tiny.en
-ANTHROPIC_API_KEY=sk-ant-YOUR_KEY_HERE
-# NEXT_PUBLIC_SECURE_STORAGE_KEY is auto-generated, don't modify
+ANTHROPIC_API_KEY=your_anthropic_api_key
+# For a compatible provider, configure NOTE_MODEL_PROVIDER,
+# NOTE_MODEL_BASE_URL, NOTE_MODEL_NAME, and NOTE_MODEL_API_KEY.
 ```
 
-`OPENAI_API_KEY` is optional unless you switch to `TRANSCRIPTION_PROVIDER=whisper_openai`.
+Cloud note generation is optional. Leave the key unset to test the full
+recording workflow with the local sample-note fallback.
 
 ### 4. Start the App
 
@@ -133,51 +119,16 @@ GA support target for packaged desktop releases:
 See release gate details in [docs/RELEASE_READINESS_CHECKLIST.md](./docs/RELEASE_READINESS_CHECKLIST.md).
 Manual reviewer sign-off template: [docs/MANUAL_SIGNOFF_TEMPLATE.md](./docs/MANUAL_SIGNOFF_TEMPLATE.md).
 
-## Quick Start (Docker)
-
-SAM is the easiest way to run OpenScribe for new contributors: one command starts the web app and local Whisper transcription service.
-
-### 1. Create SAM env file
-
-```bash
-pnpm run setup
-```
-
-Edit `apps/web/.env.local` and set:
-
-```bash
-ANTHROPIC_API_KEY=sk-ant-YOUR_KEY_HERE
-```
-
-### 2. Start SAM
-
-```bash
-docker compose -f docker-compose.sam.yml up --build
-```
-
-### 3. Open the app
-
-```bash
-http://localhost:3001
-```
-
-### 4. Verify Whisper health (optional)
-
-```bash
-curl http://127.0.0.1:8002/health
-```
-
----
-
 ## Runtime Modes
 
-OpenScribe supports three workflows. **Mixed web mode is the default path.**
+MediVoice supports browser-based recording with local Whisper and an optional
+cloud note model, plus a desktop-only local mode.
 
-### Mixed Web (default)
-- Transcription: local Whisper server (`pnpm whisper:server`) with default model `tiny.en`
-- Notes: larger model (default Claude in web path)
-- Start everything with one command: `pnpm dev:local`
-- Configure with `TRANSCRIPTION_PROVIDER=whisper_local` in `apps/web/.env.local`
+### Browser workflow (default)
+- Transcription: local Whisper
+- Notes: configured cloud model when a valid key is present; otherwise a local sample draft
+- Start the web app with `pnpm dev`; `pnpm dev:local` also starts local Whisper
+- Cloud notes use `ANTHROPIC_API_KEY` or the `NOTE_MODEL_*` settings
 - [Setup guide](./docs/WHISPER-LOCAL-SETUP.md)
 - [Troubleshooting `WHISPER_UNHEALTHY` and model-download failures](./docs/WHISPER-TROUBLESHOOTING.md)
 
@@ -194,15 +145,15 @@ OpenScribe supports three workflows. **Mixed web mode is the default path.**
 - First-run desktop setup wizard guides Whisper/model downloads
 - [Setup guide](./local-only/README.md)
 
-### Cloud/OpenAI + Claude (fallback)
-- Transcription: OpenAI Whisper API
-- Notes: Anthropic Claude (or other hosted LLM)
-- Requires API keys in `apps/web/.env.local`
+### Cloud provider keys
+- Cloud note generation is optional.
+- Keep provider keys in `apps/web/.env.local`; never commit real credentials.
+- Without a configured key, sample mode remains available for testing.
 
 ### OpenClaw + OpenEMR Demo Handoff (desktop)
 - The note editor now includes `Send to OpenClaw` (desktop app path).
 - Trigger flow: record encounter -> note appears -> click `Send to OpenClaw`.
-- OpenScribe sends patient/note context to OpenClaw and requests an OpenEMR note action.
+- MediVoice sends patient/note context to OpenClaw and requests an OpenEMR note action.
 
 Optional environment variables for demos:
 
@@ -223,11 +174,8 @@ OPENCLAW_DELIVER=0
 
 ### FYI Getting API Keys
 
-**OpenAI** (transcription): [platform.openai.com/api-keys](https://platform.openai.com/api-keys) - Sign up → API Keys → Create new secret key
-
-**Anthropic** (note generation): [console.anthropic.com/settings/keys](https://console.anthropic.com/settings/keys) - Sign up → API Keys → Create Key
-
-Both services offer $5 free credits for new accounts
+Configure the provider named by `NOTE_MODEL_PROVIDER`; see
+[docs/NOTE_MODEL_PROVIDERS.md](./docs/NOTE_MODEL_PROVIDERS.md).
 
 ### Staying Updated
 
@@ -295,7 +243,7 @@ overrides the visit type for every encounter.
 
 ## Purpose and Philosophy
 
-OpenScribe exists to provide a simple, open-source alternative to cloud dependent clinical documentation tools. The project is built on core principles:
+MediVoice aims to provide a simple, open-source alternative to cloud-dependent clinical documentation tools. The project is built on core principles:
 
 - **Local-first storage**: Encounter data is stored locally in the browser by default
 - **Privacy-conscious**: No analytics or telemetry in the web app; external model calls are explicit and configurable
@@ -307,13 +255,6 @@ This repo now includes a fully local, **text-only** MedGemma scribe workflow in
 `packages/pipeline/medgemma-scribe`. It requires **pre-transcribed text** and
 does not perform speech-to-text. See
 `packages/pipeline/medgemma-scribe/README.md` for setup and usage.
-
-## Project Resources
-
-- **GitHub**: [sammargolis/OpenScribe](https://github.com/sammargolis/OpenScribe)
-- **Maintainer**: [@sammargolis](https://github.com/sammargolis)
-- **Architecture**: [architecture.md](./architecture.md)
-- **Tests**: [packages/llm](./packages/llm/src/__tests__/), [packages/pipeline](./packages/pipeline/)
 
 ## Roadmap
 
@@ -332,7 +273,7 @@ does not perform speech-to-text. See
 
 ### Future Goals (v2.0+)
 - Package app to be able to run 100% locally with transcription model and small 7b model for note generation
-- Multiple LLM providers (Anthropic, local models)
+- Configurable cloud note providers and local models
 - Custom note templates
 - Optional cloud sync (user-controlled)
 - Multi-language support
@@ -381,10 +322,10 @@ See [architecture.md](./architecture.md) for complete details.
 **Key Components:**
 - **UI Layer**: React components in `apps/web/` using Next.js App Router
 - **Audio Ingest**: Browser MediaRecorder API → WebM/MP4 blob
-- **Transcription (default web path)**: local Whisper server (`whisper.cpp` via `pywhispercpp`, model `tiny.en`)
-- **LLM (default web path)**: Anthropic Claude via `packages/llm`
+- **Transcription (default web path)**: local Whisper
+- **LLM (default web path)**: configured cloud provider when a key is available; local sample-note fallback otherwise
 - **Fully local desktop path**: Whisper + Ollama via `local-only/openscribe-backend`
-- **Cloud fallback path**: OpenAI Whisper API + hosted provider via `packages/llm`
+- **Cloud path**: optional configured note model
 - **Note Core**: Structured clinical note generation and validation
 - **Storage**: AES-GCM encrypted browser localStorage
 
@@ -401,7 +342,7 @@ See [architecture.md](./architecture.md) for complete details.
 ## Privacy & Data Handling
 
 **Storage**: AES-GCM encrypted localStorage. Audio processed in-memory, not persisted.  
-**Transmission**: In the default mixed mode, audio stays local for transcription and transcript text is sent to Anthropic Claude over HTTPS/TLS for note generation. If `TRANSCRIPTION_PROVIDER=whisper_openai`, audio is sent to OpenAI Whisper over HTTPS/TLS. The application enforces HTTPS-only connections and displays a security warning if accessed over HTTP in production builds.  
+**Transmission**: Audio transcription runs locally with Whisper. Transcript text is sent to a configured cloud note provider only when one is configured; otherwise a local sample draft is created. The application enforces HTTPS-only connections and displays a security warning if accessed over HTTP in production builds.
 **No Tracking**: Zero analytics, telemetry, or cloud sync
 
 **Use Responsibility**  
@@ -411,17 +352,17 @@ See [architecture.md](./architecture.md) for complete details.
 
 ## Limitations & Disclaimers
  
-**HIPAA Compliance**: OpenScribe includes foundational privacy/security features, but this alone does not make the application HIPAA-compliant. Below is what is already built, followed by a checklist a health system must complete to operate compliantly.
+**HIPAA Compliance**: MediVoice includes foundational privacy/security features, but this alone does not make the application HIPAA-compliant. Below is what is already built, followed by a checklist a health system must complete to operate compliantly.
 
 **Built (foundational rails)**
 - AES-GCM encrypted localStorage for PHI at rest in the browser
 - Audio processed in-memory and not persisted
-- TLS/HTTPS for external API calls (Whisper, Claude)
+- TLS/HTTPS for configured external API calls
 - No analytics/telemetry or cloud sync by default (local-first)
 - HTTPS-only enforcement in production with HTTP warning
 
 **Health System Checklist (required to run compliantly)**
-- Execute BAAs with all PHI-touching vendors (e.g., OpenAI, Anthropic, hosting providers)
+- Execute BAAs with all PHI-touching vendors and hosting providers
 - Perform and document HIPAA Security Rule risk analysis and remediation plan
 - Implement access controls (SSO/MFA, least-privilege, session timeouts)
 - Establish audit logging, log review processes, and retention policies
@@ -457,47 +398,7 @@ Licensed under the MIT License.
 All third-party code remains subject to its original license terms.
 
 
-## License
 
-MIT
 
-```
-MIT License
 
-Copyright (c) 2026 Sam Margolis
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-```
-
-## Citation
-
-```
-OpenScribe
-GitHub: https://github.com/sammargolis/OpenScribe
-Maintainer: Sam Margolis (@sammargolis)
-```
-
-## Maintainer
-
-[Sam Margolis](sammargolis.org) — Founder and Lead Maintainer
-
-[Stanford profile](https://profiles.stanford.edu/sammargolis) · [GitHub](https://github.com/sammargolis)
-
-Sam is a physician-in-training and computer scientist conducting research at Stanford and an MD candidate at UCLA.
-His academic publications appear under Samuel Margolis and Samuel J. Margolis.

@@ -1,9 +1,9 @@
 {
-  "name": "my-v0-project",
+  "name": "medivoice",
   "version": "0.1.1",
   "private": true,
   "license": "MIT",
-  "description": "OpenScribe – privacy-conscious clinical documentation assistant",
+  "description": "MediVoice – voice-first clinical documentation prototype",
   "author": "Sam Margolis",
   "main": "packages/shell/main.js",
   "scripts": {
@@ -134,7 +134,7 @@
   },
   "build": {
     "appId": "com.openscribe.desktop",
-    "productName": "OpenScribe",
+    "productName": "MediVoice",
     "directories": {
       "output": "build/dist"
     },
@@ -152,8 +152,8 @@
         "zip"
       ],
       "extendInfo": {
-        "NSMicrophoneUsageDescription": "OpenScribe captures clinician and patient speech to document visits accurately.",
-        "NSScreenCaptureDescription": "OpenScribe captures system audio to transcribe all voices in the clinical encounter."
+        "NSMicrophoneUsageDescription": "MediVoice captures clinician and patient speech to document visits accurately.",
+        "NSScreenCaptureDescription": "MediVoice captures system audio to transcribe all voices in the clinical encounter."
       }
     },
     "win": {

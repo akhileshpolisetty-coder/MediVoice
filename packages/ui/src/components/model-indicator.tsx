@@ -5,15 +5,21 @@ import type { ProcessingMode } from "@storage/preferences"
 
 interface ModelIndicatorProps {
   processingMode: ProcessingMode
+  hasApiKey: boolean
 }
 
 /**
  * Displays the current AI models in use for transcription and note generation.
  * Placed in the sidebar between the encounter list and settings bar.
  */
-export function ModelIndicator({ processingMode }: ModelIndicatorProps) {
-  const noteModel = processingMode === "local" ? "Ollama (Local)" : "Claude (Cloud)"
-  const noteIcon = processingMode === "local" ? Cpu : Cloud
+export function ModelIndicator({ processingMode, hasApiKey }: ModelIndicatorProps) {
+  const noteModel =
+    processingMode === "local"
+      ? "Ollama (Local)"
+      : hasApiKey
+        ? "Cloud note model"
+        : "Local sample note"
+  const noteIcon = processingMode === "local" || !hasApiKey ? Cpu : Cloud
 
   const NoteIcon = noteIcon
 

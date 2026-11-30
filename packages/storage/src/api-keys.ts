@@ -12,6 +12,7 @@ export interface ApiKeys {
 
 export interface MixedModeAuthStatus {
   hasAnthropicKeyConfigured: boolean
+  hasNoteModelApiKeyConfigured: boolean
   source: "server_file" | "env" | "none"
 }
 
@@ -78,15 +79,16 @@ export async function getMixedModeAuthStatus(): Promise<MixedModeAuthStatus> {
   try {
     const response = await fetch("/api/settings/mixed-auth-status", { method: "GET" })
     if (!response.ok) {
-      return { hasAnthropicKeyConfigured: false, source: "none" }
+      return { hasAnthropicKeyConfigured: false, hasNoteModelApiKeyConfigured: false, source: "none" }
     }
     const parsed = (await response.json()) as Partial<MixedModeAuthStatus>
     return {
       hasAnthropicKeyConfigured: !!parsed.hasAnthropicKeyConfigured,
+      hasNoteModelApiKeyConfigured: !!parsed.hasNoteModelApiKeyConfigured,
       source: parsed.source === "server_file" || parsed.source === "env" ? parsed.source : "none",
     }
   } catch {
-    return { hasAnthropicKeyConfigured: false, source: "none" }
+    return { hasAnthropicKeyConfigured: false, hasNoteModelApiKeyConfigured: false, source: "none" }
   }
 }
 

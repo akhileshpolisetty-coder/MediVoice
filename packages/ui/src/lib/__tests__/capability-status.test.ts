@@ -67,11 +67,25 @@ test("local mode does not require an Anthropic API key", () => {
   assert.match(step.detail, /No network needed/i)
 })
 
-test("mixed mode online without an API key blocks recording and asks for the key", () => {
+test("mixed mode without a cloud API key allows recording with the local sample-note fallback", () => {
   const status = resolveCapabilityStatus({ ...ONLINE_MIXED_READY, hasApiKey: false })
-  assert.equal(status.canStartRecording, false)
-  assert.equal(status.fix, "add-api-key")
-  assert.equal(stepById({ ...ONLINE_MIXED_READY, hasApiKey: false }, "note-generation").statusLabel, "Needs API key")
+  assert.equal(status.canStartRecording, true)
+  assert.equal(status.fix, null)
+  assert.equal(stepById({ ...ONLINE_MIXED_READY, hasApiKey: false }, "note-generation").statusLabel, "Key not set · sample mode")
+  assert.match(status.message, /local sample draft/i)
+})
+
+test("mixed mode without a cloud API key remains testable offline when Whisper is ready", () => {
+  const status = resolveCapabilityStatus({
+    ...ONLINE_MIXED_READY,
+    online: false,
+    hasApiKey: false,
+  })
+
+  assert.equal(status.canStartRecording, true)
+  assert.equal(status.fix, null)
+  assert.match(status.headline, /API key not set/i)
+  assert.match(status.message, /local sample draft/i)
 })
 
 test("an unready Whisper runtime blocks recording in every mode", () => {

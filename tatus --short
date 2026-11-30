@@ -1,0 +1,44 @@
+[1mdiff --git a/.github/CODEOWNERS b/.github/CODEOWNERS[m
+[1mindex f21d1d5..e69de29 100644[m
+[1m--- a/.github/CODEOWNERS[m
+[1m+++ b/.github/CODEOWNERS[m
+[36m@@ -1,13 +0,0 @@[m
+[31m-# Global default[m
+[31m-* @sammargolis[m
+[31m-[m
+[31m-# Security-sensitive paths[m
+[31m-/apps/web/src/app/api/ @sammargolis[m
+[31m-/apps/web/src/middleware.ts @sammargolis[m
+[31m-/packages/storage/src/ @sammargolis[m
+[31m-/packages/pipeline/transcribe/src/ @sammargolis[m
+[31m-/packages/pipeline/assemble/src/ @sammargolis[m
+[31m-/config/ @sammargolis[m
+[31m-/infra/ @sammargolis[m
+[31m-/.github/workflows/ @sammargolis[m
+[31m-/docs/compliance/ @sammargolis[m
+[1mdiff --git a/LICENSE b/LICENSE[m
+[1mindex 904d171..e69de29 100644[m
+[1m--- a/LICENSE[m
+[1m+++ b/LICENSE[m
+[36m@@ -1,21 +0,0 @@[m
+[31m-MIT License[m
+[31m-[m
+[31m-Copyright (c) 2026 Sam Margolis[m
+[31m-[m
+[31m-Permission is hereby granted, free of charge, to any person obtaining a copy[m
+[31m-of this software and associated documentation files (the "Software"), to deal[m
+[31m-in the Software without restriction, including without limitation the rights[m
+[31m-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell[m
+[31m-copies of the Software, and to permit persons to whom the Software is[m
+[31m-furnished to do so, subject to the following conditions:[m
+[31m-[m
+[31m-The above copyright notice and this permission notice shall be included in all[m
+[31m-copies or substantial portions of the Software.[m
+[31m-[m
+[31m-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR[m
+[31m-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,[m
+[31m-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE[m
+[31m-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER[m
+[31m-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,[m
+[31m-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE[m
+[31m-SOFTWARE.[m

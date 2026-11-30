@@ -5,6 +5,9 @@ node_modules
 apps/web/.next
 apps/web/.env.local
 apps/web/.env.*
+.env
+.env.*
+!.env.example
 build
 tmp
 **/__pycache__

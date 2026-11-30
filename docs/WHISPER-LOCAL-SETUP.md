@@ -1,6 +1,6 @@
 # Using Local Tiny Whisper for Mixed Web Mode
 
-OpenScribe mixed web mode supports fast local transcription with Whisper and separate larger-model note generation.
+MediVoice browser mode supports local Whisper transcription and optional cloud note generation.
 
 ## 1. Configure environment
 

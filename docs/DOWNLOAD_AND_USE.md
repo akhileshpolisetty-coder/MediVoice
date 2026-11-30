@@ -1,6 +1,8 @@
-# Download and Use OpenScribe Desktop
+# Upstream OpenScribe Desktop (not MediVoice)
 
-Use this if you want to install and run OpenScribe without cloning the repo.
+These installer instructions describe the upstream OpenScribe app. For the
+MediVoice prototype, use the root `docker-compose.yml` and run `docker compose
+up --build`; no API key or `.env` file is required.
 
 ## 1. Download the Installer
 - Open the latest release page: `https://github.com/sammargolis/OpenScribe/releases/latest`

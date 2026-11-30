@@ -80,7 +80,8 @@ function getConfigPath(): string {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json()
-    const { openaiApiKey, anthropicApiKey } = body
+    const { openaiApiKey, anthropicApiKey, groqApiKey, geminiApiKey } = body
+    const configuredGroqKey = groqApiKey || anthropicApiKey || ""
 
     const configPath = getConfigPath()
 
@@ -89,6 +90,8 @@ export async function POST(req: NextRequest) {
       {
         openaiApiKey: openaiApiKey || "",
         anthropicApiKey: anthropicApiKey || "",
+        groqApiKey: configuredGroqKey,
+        geminiApiKey: geminiApiKey || "",
       },
       null,
       2
@@ -109,7 +112,8 @@ export async function POST(req: NextRequest) {
       success: true,
       metadata: {
         has_openai_key: !!openaiApiKey,
-        has_anthropic_key: !!anthropicApiKey,
+        has_groq_key: !!configuredGroqKey,
+        has_gemini_key: !!geminiApiKey,
       },
     })
 

@@ -1,4 +1,4 @@
-# OpenScribe Desktop GA Release Checklist
+# MediVoice Desktop GA Release Checklist
 
 ## Support Contract (GA)
 - Platforms:

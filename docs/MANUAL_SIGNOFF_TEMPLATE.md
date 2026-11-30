@@ -1,4 +1,4 @@
-# OpenScribe Desktop Manual Sign-off (GA)
+# MediVoice Desktop Manual Sign-off (GA)
 
 - Release version: `__________`
 - Date: `__________`

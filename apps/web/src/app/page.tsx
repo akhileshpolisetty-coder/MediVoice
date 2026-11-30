@@ -269,7 +269,6 @@ function HomePageContent() {
   const permissionCheckInProgressRef = useRef(false)
 
   const [showSettingsDialog, setShowSettingsDialog] = useState(false)
-  const [showMixedKeyPrompt, setShowMixedKeyPrompt] = useState(false)
   const [showMixedRuntimePrompt, setShowMixedRuntimePrompt] = useState(false)
   const [mixedRuntimePromptMessage, setMixedRuntimePromptMessage] = useState("")
   const [mixedRuntimePromptCode, setMixedRuntimePromptCode] = useState("")
@@ -279,8 +278,7 @@ function HomePageContent() {
   const [localRuntimePromptCode, setLocalRuntimePromptCode] = useState("")
   const [localRuntimePromptRetryable, setLocalRuntimePromptRetryable] = useState(true)
   const [anthropicApiKeyInput, setAnthropicApiKeyInput] = useState("")
-  const [hasAnthropicApiKey, setHasAnthropicApiKey] = useState(false)
-  const [mixedAuthStatusLoaded, setMixedAuthStatusLoaded] = useState(false)
+  const [hasNoteGenerationApiKey, setHasNoteGenerationApiKey] = useState(false)
   const [mixedAuthSource, setMixedAuthSource] = useState<"server_file" | "env" | "none">("none")
   const [preferredInputDeviceId, setPreferredInputDeviceId] = useState("")
   const [audioInputDevices, setAudioInputDevices] = useState<Array<{ id: string; label: string }>>([])
@@ -332,18 +330,15 @@ function HomePageContent() {
         const [keys, mixedAuthStatus] = await Promise.all([getApiKeys(), getMixedModeAuthStatus()])
         const anthropicKey = (keys.anthropicApiKey || "").trim()
         setAnthropicApiKeyInput(anthropicKey)
-        setHasAnthropicApiKey(mixedAuthStatus.hasAnthropicKeyConfigured)
+        setHasNoteGenerationApiKey(
+          mixedAuthStatus.hasAnthropicKeyConfigured || mixedAuthStatus.hasNoteModelApiKeyConfigured,
+        )
         setMixedAuthSource(mixedAuthStatus.source)
-        if (mixedAuthStatus.hasAnthropicKeyConfigured) {
-          setShowMixedKeyPrompt(false)
-        }
       } catch (error) {
         debugWarn("Failed to load API keys", error)
         setAnthropicApiKeyInput("")
-        setHasAnthropicApiKey(false)
+        setHasNoteGenerationApiKey(false)
         setMixedAuthSource("none")
-      } finally {
-        setMixedAuthStatusLoaded(true)
       }
     }
     void loadApiKeys()
@@ -407,10 +402,6 @@ function HomePageContent() {
     setProcessingModeState("mixed")
     void setPreferences({ processingMode: "mixed" })
   }, [localBackendAvailable, processingMode])
-
-  useEffect(() => {
-    setShowMixedKeyPrompt(mixedAuthStatusLoaded && processingMode === "mixed" && !hasAnthropicApiKey)
-  }, [mixedAuthStatusLoaded, processingMode, hasAnthropicApiKey])
 
   useEffect(() => {
     if (typeof window === "undefined") return
@@ -698,28 +689,23 @@ function HomePageContent() {
       setProcessingModeState("local")
       setPreferences({ processingMode: "local" })
       void localBackendRef.current?.invoke("set-runtime-preference", "local")
-      setShowMixedKeyPrompt(false)
       return true
     }
 
     setProcessingModeState("mixed")
     setPreferences({ processingMode: "mixed" })
     void localBackendRef.current?.invoke("set-runtime-preference", "mixed")
-    if (!hasAnthropicApiKey) {
-      setShowMixedKeyPrompt(true)
-    }
     return true
-  }, [ensureLocalRuntimeReady, hasAnthropicApiKey])
+  }, [ensureLocalRuntimeReady])
 
   const handleSaveAnthropicApiKey = useCallback(async (value: string) => {
     const trimmed = value.trim()
     await setApiKeys({ anthropicApiKey: trimmed })
     const status = await getMixedModeAuthStatus()
-    setHasAnthropicApiKey(status.hasAnthropicKeyConfigured)
+    setHasNoteGenerationApiKey(
+      status.hasAnthropicKeyConfigured || status.hasNoteModelApiKeyConfigured,
+    )
     setMixedAuthSource(status.source)
-    if (status.hasAnthropicKeyConfigured) {
-      setShowMixedKeyPrompt(false)
-    }
   }, [])
 
   const runSetupAction = useCallback(
@@ -784,7 +770,7 @@ function HomePageContent() {
   const capabilityStatus = resolveCapabilityStatus({
     online: onlineStatus.online,
     processingMode,
-    hasApiKey: hasAnthropicApiKey,
+    hasApiKey: hasNoteGenerationApiKey,
     whisperReady: !showMixedRuntimePrompt && !showLocalRuntimePrompt,
   })
   const [showOfflineBlockedDialog, setShowOfflineBlockedDialog] = useState(false)
@@ -1216,11 +1202,6 @@ function HomePageContent() {
           return
         }
       }
-      if (!useLocalBackend && !hasAnthropicApiKey) {
-        setShowMixedKeyPrompt(true)
-        setShowSettingsDialog(true)
-        return
-      }
       if (!useLocalBackend) {
         const readiness = await ensureMixedRuntimeReady(true)
         if (!readiness.ok) {
@@ -1266,7 +1247,7 @@ function HomePageContent() {
         }
       }
       if (useLocalBackend && localBackendRef.current) {
-        const sessionName = `OpenScribe ${encounter.id}`
+        const sessionName = `MediVoice ${encounter.id}`
         localSessionNameRef.current = sessionName
         setLocalDurationMs(0)
         setLocalPaused(false)
@@ -1822,43 +1803,6 @@ function HomePageContent() {
         openClawMode={openClawMode}
         onOpenClawModeChange={handleOpenClawModeChange}
       />
-      {showMixedKeyPrompt && processingMode === "mixed" && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-2xl border border-border bg-background p-6 shadow-2xl">
-            <h3 className="text-lg font-semibold text-foreground">Anthropic Key Required for Mixed Mode</h3>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Mixed mode uses Claude for note generation. Add your Anthropic key in Settings, or switch to local-only mode.
-            </p>
-            <div className="mt-5 flex gap-3">
-              <button
-                type="button"
-                className="rounded-full border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-accent"
-                onClick={() => {
-                  setShowMixedKeyPrompt(false)
-                  setShowSettingsDialog(true)
-                }}
-              >
-                Add Key in Settings
-              </button>
-              <button
-                type="button"
-                disabled={!localBackendAvailable}
-                className="rounded-full bg-foreground px-4 py-2 text-sm font-medium text-background hover:bg-foreground/90 disabled:cursor-not-allowed disabled:opacity-50"
-                onClick={async () => {
-                  if (!localBackendAvailable) return
-                  const switched = await handleProcessingModeChange("local")
-                  if (switched) {
-                    setShowMixedKeyPrompt(false)
-                    setShowSettingsDialog(false)
-                  }
-                }}
-              >
-                Switch to Local-only
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
       {showMixedRuntimePrompt && processingMode === "mixed" && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm">
           <div className="w-full max-w-md rounded-2xl border border-border bg-background p-6 shadow-2xl">
@@ -1935,10 +1879,6 @@ function HomePageContent() {
                 onClick={async () => {
                   setShowLocalRuntimePrompt(false)
                   await handleProcessingModeChange("mixed")
-                  if (!hasAnthropicApiKey) {
-                    setShowSettingsDialog(true)
-                    setShowMixedKeyPrompt(true)
-                  }
                 }}
               >
                 Stay on Mixed
@@ -1985,7 +1925,7 @@ function HomePageContent() {
             onDeleteEncounter={handleDeleteEncounter}
             disabled={view.type === "recording"}
           />
-          <ModelIndicator processingMode={processingMode} />
+          <ModelIndicator processingMode={processingMode} hasApiKey={hasNoteGenerationApiKey} />
           <SettingsBar onOpenSettings={handleOpenSettings} capabilityStatus={capabilityStatus} />
         </div>
         <main className="flex flex-1 flex-col overflow-hidden bg-background">

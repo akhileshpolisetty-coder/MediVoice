@@ -74,7 +74,7 @@ def initialize_transcriber(model_size: str = "tiny.en", backend: str = "cpp", gp
     LOAD_STATE["stage"] = "loading_model"
     transcriber = WhisperTranscriber(model_size=model_size)
     LOAD_STATE["stage"] = "ready"
-    print("✓ Whisper transcriber ready", flush=True)
+    print("Whisper transcriber ready", flush=True)
 
 
 def initialize_transcriber_async(model_size: str, backend: str, gpu: bool) -> None:

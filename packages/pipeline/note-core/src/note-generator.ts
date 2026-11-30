@@ -18,6 +18,37 @@ export interface ClinicalNoteRequest {
   apiKey?: string
 }
 
+export function createLocalFallbackClinicalNote(params: Pick<ClinicalNoteRequest, "transcript" | "patient_name" | "visit_reason">): string {
+  const transcript = params.transcript.trim()
+  const patient = params.patient_name.trim() || "Not provided"
+  const visitReason = params.visit_reason.trim() || "Not provided"
+
+  return `# Clinical Note
+
+> Key not set: this local sample draft uses only the supplied encounter details. It is not clinical advice and requires clinician review.
+
+**Patient:** ${patient}
+
+## Chief Complaint
+${visitReason}
+
+## History of Present Illness
+${transcript || "No transcript available."}
+
+## Review of Systems
+Not separately documented in the transcript.
+
+## Physical Exam
+Not documented in the transcript.
+
+## Assessment
+Not generated. Clinician review required.
+
+## Plan
+Not generated. Complete after clinician review.
+`
+}
+
 export async function createClinicalNoteText(params: ClinicalNoteRequest): Promise<string> {
   const { transcript, patient_name, visit_reason, noteLength = "long", template, apiKey } = params
 

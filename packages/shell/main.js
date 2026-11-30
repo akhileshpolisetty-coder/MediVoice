@@ -20,7 +20,8 @@ const isE2ESmoke = process.env.OPENSCRIBE_E2E_SMOKE === '1';
 
 // Set app name (for development mode and dock)
 if (app) {
-  app.setName('OpenScribe');
+  app.setName('MediVoice');
+  app.setPath('userData', path.join(app.getPath('appData'), 'OpenScribe'));
 }
 
 let mainWindow;
@@ -70,7 +71,7 @@ const createMainWindow = async () => {
     }
   } catch (error) {
     dialog.showErrorBox(
-      'Unable to open OpenScribe',
+      'Unable to open MediVoice',
       error instanceof Error ? error.stack ?? error.message : String(error),
     );
     app.quit();
@@ -101,8 +102,8 @@ const boot = async () => {
     const response = dialog.showMessageBoxSync({
       type: 'warning',
       title: 'Installation Required',
-      message: 'Please install OpenScribe to your Applications folder',
-      detail: 'Running directly from the disk image may cause startup issues. Please drag OpenScribe to your Applications folder and run it from there.\n\nWould you like to continue anyway?',
+      message: 'Please install MediVoice to your Applications folder',
+      detail: 'Running directly from the disk image may cause startup issues. Please drag MediVoice to your Applications folder and run it from there.\n\nWould you like to continue anyway?',
       buttons: ['Quit and Install', 'Continue Anyway'],
       defaultId: 0,
       cancelId: 0,
@@ -168,7 +169,7 @@ const gotTheLock = app.requestSingleInstanceLock();
 
 if (!gotTheLock) {
   // Another instance is already running
-  console.log('Another instance of OpenScribe is already running. Exiting.');
+  console.log('Another instance of MediVoice is already running. Exiting.');
   app.quit();
   process.exit(0);
 } else {
@@ -256,7 +257,7 @@ app.on('render-process-gone', (event, webContents, details) => {
   if (details.reason === 'crashed') {
     const response = dialog.showMessageBoxSync({
       type: 'error',
-      title: 'OpenScribe Crashed',
+      title: 'MediVoice Crashed',
       message: 'The application has crashed. Would you like to restart?',
       buttons: ['Restart', 'Quit'],
       defaultId: 0,

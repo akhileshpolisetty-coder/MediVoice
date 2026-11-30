@@ -1,8 +1,8 @@
-# Contributing to OpenScribe
+# Contributing to MediVoice
 
-Thanks for your interest in contributing to OpenScribe.
+Thanks for your interest in contributing to MediVoice.
 
-OpenScribe is an MIT-licensed, local-first, open-source AI medical scribe.
+MediVoice is an MIT-licensed, local-first, open-source clinical documentation prototype.
 The goal is to provide transparent, auditable infrastructure rather than a closed SaaS product.
 
 ## Project Philosophy
@@ -33,8 +33,8 @@ High-priority contribution areas:
 1. Fork the repository
 2. Clone your fork:
    ```bash
-   git clone https://github.com/YOUR_USERNAME/OpenScribe.git
-   cd OpenScribe
+   git clone https://github.com/YOUR_USERNAME/MediVoice.git
+   cd MediVoice
    ```
 3. Install dependencies:
    ```bash

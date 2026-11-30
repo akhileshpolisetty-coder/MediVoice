@@ -1,0 +1,49 @@
+name: medivoice
+
+services:
+  medivoice-whisper:
+    build:
+      context: .
+      dockerfile: docker/whisper.Dockerfile
+    container_name: medivoice-whisper
+    ports:
+      - "8002:8002"
+    environment:
+      WHISPER_LANGUAGE: ${WHISPER_LANGUAGE:-auto}
+      WHISPER_LOCAL_MODEL: ${WHISPER_LOCAL_MODEL:-base}
+    volumes:
+      - medivoice-whisper-cache:/root/.cache
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:8002/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  medivoice-web:
+    build:
+      context: .
+      dockerfile: docker/web.Dockerfile
+    container_name: medivoice-web
+    depends_on:
+      medivoice-whisper:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      TRANSCRIPTION_PROVIDER: whisper_local
+      WHISPER_LOCAL_URL: http://medivoice-whisper:8002/v1/audio/transcriptions
+      WHISPER_LOCAL_TRUSTED_HOSTS: medivoice-whisper
+      NEXT_PUBLIC_SECURE_STORAGE_KEY: ${NEXT_PUBLIC_SECURE_STORAGE_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      NOTE_MODEL_PROVIDER: ${NOTE_MODEL_PROVIDER:-anthropic}
+      NOTE_MODEL_BASE_URL: ${NOTE_MODEL_BASE_URL:-}
+      NOTE_MODEL_NAME: ${NOTE_MODEL_NAME:-}
+      NOTE_MODEL_API_KEY: ${NOTE_MODEL_API_KEY:-}
+      WHISPER_LANGUAGE: ${WHISPER_LANGUAGE:-auto}
+      WHISPER_LOCAL_MODEL: ${WHISPER_LOCAL_MODEL:-base}
+    ports:
+      - "3001:3001"
+    command: ["pnpm", "exec", "next", "start", "apps/web", "-p", "3001", "-H", "0.0.0.0"]
+
+volumes:
+  medivoice-whisper-cache:

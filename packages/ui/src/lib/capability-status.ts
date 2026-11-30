@@ -3,10 +3,8 @@ import type { ProcessingMode } from "@storage/preferences"
 /**
  * Pure, DOM-free resolution of which pipeline steps can run right now.
  *
- * OpenScribe is local-first but mixed mode still sends the transcript to
- * Anthropic for note generation. Losing connectivity is therefore harmless in
- * local mode and fatal in mixed mode, so the answer depends on the mode, the
- * network, the API key, and whether the local Whisper runtime is ready.
+ * Mixed mode uses a configured cloud model when available and a local sample
+ * note otherwise. Transcription still depends on the local Whisper runtime.
  */
 
 export type CapabilityStepId = "transcription" | "note-generation"
@@ -83,9 +81,9 @@ export function resolveCapabilityStatus({
     noteGeneration = {
       id: "note-generation",
       label: NOTE_GENERATION_LABEL,
-      status: "unavailable",
-      statusLabel: "Needs API key",
-      detail: "Mixed mode uses Claude for note generation. Add your Anthropic key in Settings.",
+      status: "available",
+      statusLabel: "Key not set · sample mode",
+      detail: "No cloud API key is set. A local sample note will be generated from the transcript.",
     }
   } else if (!online) {
     noteGeneration = {
@@ -114,7 +112,10 @@ export function resolveCapabilityStatus({
   let fix: CapabilityFix | null = null
 
   if (canStartRecording) {
-    if (!online) {
+    if (!isLocalMode && !hasApiKey) {
+      headline = "API key not set — sample mode is ready"
+      message = "You can test the voice workflow. MediVoice will create a local sample draft without a cloud model."
+    } else if (!online) {
       headline = "Offline — local-only mode is ready"
       message = "Every step of this encounter runs on this machine, so nothing is blocked by being offline."
     } else {
@@ -128,11 +129,6 @@ export function resolveCapabilityStatus({
     message = transcription.detail
     blockedReason = transcription.detail
     fix = "wait-for-runtime"
-  } else if (!hasApiKey) {
-    headline = "Note generation is unavailable"
-    message = noteGeneration.detail
-    blockedReason = "Mixed mode has no Anthropic API key, so note generation would fail after recording."
-    fix = "add-api-key"
   } else {
     headline = "Offline — note generation will fail"
     message = noteGeneration.detail

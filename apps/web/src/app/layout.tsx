@@ -3,10 +3,10 @@ import type { Metadata } from "next"
 import { Analytics } from "@vercel/analytics/next"
 import "./globals.css"
 
-// Updated metadata for OpenScribe clinical documentation app
+// MediVoice clinical documentation app metadata
 export const metadata: Metadata = {
-  title: "OpenScribe",
-  description: "AI-powered clinical documentation assistant",
+  title: "MediVoice",
+  description: "Voice-first clinical documentation prototype",
   generator: "v0.app",
   icons: {
     icon: "/favicon.ico",

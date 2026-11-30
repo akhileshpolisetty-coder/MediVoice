@@ -8,6 +8,7 @@ release
 *.dmg
 .pnpm-store
 .venv-med/
+local-only/openscribe-backend/.venv-backend/
 models/
 scripts/__pycache__/
 __pycache__/
