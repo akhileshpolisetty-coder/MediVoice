@@ -37,6 +37,7 @@ const allowedRootFiles = new Set([
   "STABILITY_FIXES.md",
   "TEST_SESSION.md",
   ".dockerignore",
+  "docker-compose.yml",
   "docker-compose.sam.yml",
   "tsconfig.tsbuildinfo",
 ])

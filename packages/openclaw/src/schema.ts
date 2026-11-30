@@ -10,7 +10,7 @@ import { z } from "zod"
  */
 export const clawActionSchema = z.object({
   type: z.string().trim().min(1).max(64),
-  payload: z.record(z.unknown()).default({}),
+  payload: z.record(z.string(), z.unknown()).default({}),
   confidence: z.number().finite().min(0).max(1),
   reason: z.string().trim().min(1).max(400),
 })

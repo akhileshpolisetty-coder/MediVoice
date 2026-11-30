@@ -1,8 +1,9 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 import path from "node:path"
+import { pathToFileURL } from "node:url"
 
-const updateUtils = await import(path.resolve("packages/shell/update-utils.js"))
+const updateUtils = await import(pathToFileURL(path.resolve("packages/shell/update-utils.js")).href)
 const { compareVersions, getDownloadUrl, getDownloadUrlFor } = updateUtils.default
 
 test("compareVersions handles semantic ordering", () => {
